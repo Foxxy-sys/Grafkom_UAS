@@ -676,20 +676,12 @@ createDoorSign({offsetX: 50, side: 'left', imagePath: './img/electric.jpg'});
 createRoomLights(50);
 createGallery(50, galleryElectric1Models);
 
-// function normalizeModelSize(model, targetHeight = 1) {
-//     const box = new THREE.Box3().setFromObject(model);
-//     const size = new THREE.Vector3();
-//     box.getSize(size);
-
-//     const scale = targetHeight / size.y;
-//     model.scale.setScalar(scale);
-
-//     box.setFromObject(model);
-//     const center = new THREE.Vector3();
-//     box.getCenter(center);
-
-//     model.position.sub(center);
-// }
+//Gallery 6
+createFloor(50);
+createWalls(50, {front: false, right: false, left: true, back: false});
+createDoorSign({offsetX: 50, side: 'left', imagePath: './img/electric.jpg'});
+createRoomLights(50);
+createGallery(50, galleryElectric1Models);
 
 // Dari AI untuk menampilkan pokemon ketika di klik
 var pokemonNames = ["Pikachu", "Pikachu", "Pikachu", "Pikachu", "Pikachu", "Pikachu", "Pikachu", "Pikachu", "Pikachu"];
