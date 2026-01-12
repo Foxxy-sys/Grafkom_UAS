@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { texture } from 'three/tsl';
+import { sign, texture } from 'three/tsl';
 
 var loader = new GLTFLoader();
 var scene = new THREE.Scene();
@@ -116,7 +116,6 @@ var wall_belakang = new THREE.Mesh(new THREE.PlaneGeometry(20, 6), wallMaterial)
 wall_belakang.position.set(0, 3, -10);
 // wall_belakang.castShadow = true;
 wall_belakang.receiveShadow = true;
-scene.add(wall_belakang);
 
 // var wall_belakang_2 = new THREE.Mesh(new THREE.PlaneGeometry(16, 2), new THREE.MeshLambertMaterial({ color: 0x000000, side: THREE.DoubleSide }));
 // wall_belakang_2.position.set(0, 3, -6);
@@ -136,7 +135,6 @@ var wall_depan_kiri = new THREE.Mesh(
     wallMaterial
 );
 wall_depan_kiri.position.set(-(20 - doorWidth) / 4 - doorWidth / 2, 3, 10);
-scene.add(wall_depan_kiri);
 
 // kanan
 var wall_depan_kanan = new THREE.Mesh(
@@ -144,7 +142,6 @@ var wall_depan_kanan = new THREE.Mesh(
     wallMaterial
 );
 wall_depan_kanan.position.set((20 - doorWidth) / 4 + doorWidth / 2, 3, 10);
-scene.add(wall_depan_kanan);
 
 // atas pintu
 const wallHeight = 6;
@@ -160,7 +157,6 @@ var doorInterior = new THREE.Mesh(
     })
 );
 doorInterior.position.set(0, doorHeight / 2, 9.99);
-scene.add(doorInterior);
 
 // Frame pintu
 var doorFrame = new THREE.Mesh(
@@ -172,22 +168,31 @@ var doorFrame = new THREE.Mesh(
     })
 );
 doorFrame.position.set(0, doorHeight / 2, 10);
-scene.add(doorFrame);
 // ===== SAMPAI SINI =====;
+
+var wall_depan = new THREE.Mesh(
+    new THREE.PlaneGeometry(20, 6),
+    wallMaterial
+);
+wall_depan.position.set(0, 3, 10);
+wall_depan.receiveShadow = true;
+wall_depan.userData.type = "frontWall";
 
 var wall_kiri = new THREE.Mesh(new THREE.PlaneGeometry(20, 6), wallMaterial);
 wall_kiri.position.set(-10, 3, 0);
 wall_kiri.rotation.y = Math.PI / 2;
 // wall_kiri.castShadow = true;
 wall_kiri.receiveShadow = true;
-scene.add(wall_kiri);
 
-var wall_kanan = new THREE.Mesh(new THREE.PlaneGeometry(20, 6), wallMaterial);
+//Wall kanan
+
+var wall_kanan = new THREE.Mesh(
+    new THREE.PlaneGeometry(20, 6),
+    wallMaterial
+);
 wall_kanan.position.set(10, 3, 0);
 wall_kanan.rotation.y = Math.PI / 2;
-// wall_kanan.castShadow = true;
 wall_kanan.receiveShadow = true;
-scene.add(wall_kanan);
 
 var positions = [
     [-5.5, 0, -5.8], // kiri belakang
@@ -226,7 +231,7 @@ const galleryNormal2Models = [
     'models/Happiny.glb'
 ];
 
-const gallery3Models = [
+const galleryNormal3Models = [
     'models/Porygon-z.glb',
     'models/Zangoose.glb',
     'models/Audino.glb',
@@ -236,6 +241,30 @@ const gallery3Models = [
     'models/Porygon.glb',
     'models/Skitty.glb',
     'models/Deerling.glb'
+];
+
+const galleryFire1Models = [
+    'models/Charizard.glb',
+    'models/Infernape.glb',
+    'models/Talonflame.glb',
+    'models/Charmeleon.glb',
+    'models/Monferno.glb',
+    'models/Fletchinder.glb',
+    'models/Charmander.glb',
+    'models/Chimchar.glb',
+    'models/Fletchling.glb'
+];
+
+const galleryElectric1Models = [
+    'models/Raichu.glb',
+    'models/Magnezone.glb',
+    'models/Electivire.glb',
+    'models/Pikachu.glb',
+    'models/Magneton.glb',
+    'models/Electabuzz.glb',
+    'models/Pichu.glb',
+    'models/Magnemite.glb',
+    'models/Elekid.glb'
 ];
 
 const globalAmbient = new THREE.AmbientLight(0xffffff, 0.2);
@@ -277,14 +306,13 @@ function createFloor(offsetX = 0) {
     scene.add(floor);
 }
 
-function createDoorSign(offsetX = 0, imagePath = '') {
+function createDoorSign({
+    offsetX = 0,
+    side = 'front',
+    imagePath = ''
+}) {
 
     const texture = textureLoader.load(imagePath);
-
-    // Biar gambar tidak gepeng
-    texture.wrapS = THREE.ClampToEdgeWrapping;
-    texture.wrapT = THREE.ClampToEdgeWrapping;
-    texture.repeat.set(1, 1);
 
     const material = new THREE.MeshStandardMaterial({
         map: texture,
@@ -298,16 +326,47 @@ function createDoorSign(offsetX = 0, imagePath = '') {
         material
     );
 
-    sign.position.set(
-        offsetX,
-        wallHeight - topHeight / 2,
-        10.01
-    );
+    // FRONT
+    if (side === 'front') {
+        sign.position.set(
+            offsetX,
+            wallHeight - topHeight / 2,
+            10.01
+        );
+    }
+
+    // RIGHT
+    if (side === 'right') {
+        sign.position.set(
+            10.01 + offsetX,
+            wallHeight - topHeight / 2,
+            0
+        );
+        sign.rotation.y = -Math.PI / 2;
+    }
+
+    // LEFT
+    if (side === 'left') {
+        sign.position.set(
+            -10.01 + offsetX,
+            wallHeight - topHeight / 2,
+            0
+        );
+        sign.rotation.y = Math.PI / 2;
+    }
 
     scene.add(sign);
 }
 
-function createWalls(offsetX = 0) {
+function createWalls(
+    offsetX = 0,
+    corridors = {
+        front: false,
+        right: false,
+        left: false,
+        back: false
+    }
+) {
 
     function clone(mesh) {
         const c = mesh.clone();
@@ -315,9 +374,76 @@ function createWalls(offsetX = 0) {
         scene.add(c);
     }
 
-    clone(wall_belakang);
-    clone(wall_kiri);
-    clone(wall_kanan);
+    // FRONT
+    if (corridors.front) {
+        createWallWithDoor({ offsetX, side: 'front' });
+    } else {
+        clone(wall_depan);
+    }
+
+    // RIGHT
+    if (corridors.right) {
+        createWallWithDoor({ offsetX, side: 'right' });
+    } else {
+        clone(wall_kanan);
+    }
+
+    // LEFT
+    if (corridors.left) {
+        createWallWithDoor({ offsetX, side: 'left' });
+    } else {
+        clone(wall_kiri);
+    }
+
+    // BACK
+    if (corridors.back) {
+        createWallWithDoor({ offsetX, side: 'back' }); // kalau ada
+    } else {
+        clone(wall_belakang);
+    }
+}
+
+function createWallWithDoor({
+    offsetX = 0,
+    side = 'front',
+    flip = false
+}) {
+
+    function clone(mesh) {
+        const c = mesh.clone();
+
+        // FRONT WALL
+        if (side === 'front') {
+            c.position.set(
+                mesh.position.x + offsetX,
+                mesh.position.y,
+                10
+            );
+        }
+
+        // RIGHT WALL
+        if (side === 'right') {
+            c.position.set(
+                10 + offsetX,
+                mesh.position.y,
+                mesh.position.x
+            );
+            c.rotation.y = -Math.PI / 2;
+        }
+
+        // LEFT WALL
+        if (side === 'left') {
+            c.position.set(
+                -10 + offsetX,
+                mesh.position.y,
+                -mesh.position.x
+            );
+            c.rotation.y = Math.PI / 2;
+        }
+
+        scene.add(c);
+    }
+
     clone(wall_depan_kiri);
     clone(wall_depan_kanan);
     clone(doorInterior);
@@ -331,19 +457,51 @@ function createCorridorLight(offsetX = 0) {
 }
 
 function createCorridorWalls(offsetX = 0) {
-    const wallGeo = new THREE.PlaneGeometry(5, 4);
-    const wallMat = new THREE.MeshLambertMaterial({
-        color: 0x222222,
-        side: THREE.DoubleSide
-    });
+    const wallLen = 5;
+    const wallH = 4;
 
-    const left = new THREE.Mesh(wallGeo, wallMat);
-    left.position.set(offsetX, 2, -3);
+    // Kiri
+    const left = new THREE.Mesh(
+        new THREE.PlaneGeometry(wallLen, wallH),
+        corridorWallMat
+    );
+    left.position.set(offsetX, wallH / 2, -3);
     scene.add(left);
 
+    // Kanan
     const right = left.clone();
     right.position.z = 3;
     scene.add(right);
+
+    // Strip tengah (aksen)
+    const strip = new THREE.Mesh(
+        new THREE.PlaneGeometry(wallLen, 0.25),
+        new THREE.MeshStandardMaterial({ color: 0x000000 })
+    );
+    strip.position.set(offsetX, 2, -3.01);
+    scene.add(strip);
+
+    const strip2 = strip.clone();
+    strip2.position.z = 3.01;
+    scene.add(strip2);
+}
+
+function createCorridorCeiling(offsetX = 0) {
+    const ceiling = new THREE.Mesh(
+        new THREE.PlaneGeometry(5, 6),
+        new THREE.MeshStandardMaterial({
+            color: 0x101010,
+            roughness: 0.9,
+            side: THREE.DoubleSide
+        })
+    );
+    ceiling.rotation.x = Math.PI / 2;
+    ceiling.position.set(offsetX, 4.05, 0);
+    scene.add(ceiling);
+
+    const stripLight = new THREE.PointLight(0xffffff, 8, 10);
+    stripLight.position.set(offsetX, 4, 0);
+    scene.add(stripLight);
 }
 
 function createCorridor(offsetX = 0) {
@@ -364,6 +522,26 @@ function createCorridor(offsetX = 0) {
     scene.add(floor);
 }
 
+// ===== MATERIAL KHUSUS CORRIDOR =====
+const corridorWallMat = new THREE.MeshStandardMaterial({
+    color: 0x1f1f1f,
+    roughness: 0.85,
+    metalness: 0.05,
+    side: THREE.DoubleSide
+});
+
+const corridorFrameMat = new THREE.MeshStandardMaterial({
+    color: 0x111111,
+    roughness: 0.4,
+    metalness: 0.6
+});
+
+const corridorDarkMat = new THREE.MeshStandardMaterial({
+    color: 0x000000,
+    roughness: 1,
+    metalness: 0
+});
+
 const OVERSIZED_MODEL_SCALE = {
     'Questionmark.glb': 0.002,
     'Staraptor.glb': 0.2,
@@ -379,6 +557,13 @@ const OVERSIZED_MODEL_SCALE = {
     'Skitty.glb': 2,
     'Delcatty.glb': 2,
     'Porygon.glb': 0.5,
+    'Magnemite.glb': 1.5,
+    'Magneton.glb': 1.5,
+    'Magnezone.glb': 0.1,
+    'Elekid.glb': 0.15,
+    'Electabuzz.glb': 0.01,
+    'Chimchar.glb': 0.15,
+    'Monferno.glb': 1.5,
 };
 
 function applyOversizeScale(model, modelPath) {
@@ -430,58 +615,66 @@ function createGallery(offsetX = 0, modelList = []) {
 
 // Gallery 1
 createFloor(0);
-createWalls(0);
-createDoorSign(0, './img/normal.jpg');
+createWalls(0, {front: true, right: true, left: true, back: false});
+createDoorSign({offsetX: 0, side: 'front', imagePath: './img/normal.jpg'});
+createDoorSign({offsetX: 0, side: 'left', imagePath: './img/normal.jpg'});
+createDoorSign({offsetX: 0, side: 'right', imagePath: './img/normal.jpg'});
 createRoomLights(0);
 createGallery(0, galleryNormalModels);
 
 // Corridor
 createCorridor(12.5);
 createCorridorWalls(12.5);
+createCorridorCeiling(12.5);
 createCorridorLight(12.5);
 
 // Gallery 2
 createFloor(25);
-createWalls(25);
-createDoorSign(25, './img/normal.jpg');
+createWalls(25, {front: false, right: true, left: true, back: false });
+createDoorSign({offsetX: 25, side: 'left', imagePath: './img/normal.jpg'});
+createDoorSign({offsetX: 25, side: 'right', imagePath: './img/normal.jpg'});
 createRoomLights(25);
 createGallery(25, galleryNormal2Models);
 
 // Corridor
 createCorridor(-12.5);
 createCorridorWalls(-12.5);
+createCorridorCeiling(-12.5);
 createCorridorLight(-12.5);
 
 // Gallery 3
 createFloor(-25);
-createWalls(-25);
-createDoorSign(-25, './img/normal.jpg');
+createWalls(-25, {front: false, right: true, left: true, back: false });
+createDoorSign({offsetX: -25, side: 'left', imagePath: './img/normal.jpg'});
+createDoorSign({offsetX: -25, side: 'right', imagePath: './img/normal.jpg'});
 createRoomLights(-25);
-createGallery(-25, gallery3Models);
+createGallery(-25, galleryNormal3Models);
 
 // Corridor
 createCorridor(-37.5);
 createCorridorWalls(-37.5);
+createCorridorCeiling(-37.5);
 createCorridorLight(-37.5);
 
 //Gallery 4
 createFloor(-50);
-createWalls(-50);
-createDoorSign(-50, './img/Bug.jpg');
+createWalls(-50,  {front: false, right: true, left: false, back: false });
+createDoorSign({offsetX: -50, side: 'right', imagePath: './img/fire.jpg'});
 createRoomLights(-50);
-createGallery(-50, gallery3Models);
+createGallery(-50, galleryFire1Models);
 
 // Corridor
 createCorridor(37.5);
 createCorridorWalls(37.5);
+createCorridorCeiling(37.5);
 createCorridorLight(37.5);
 
-//Gallery 4
+//Gallery 5
 createFloor(50);
-createWalls(50);
-createDoorSign(50, './img/Water.jpg');
+createWalls(50, {front: false, right: false, left: true, back: false});
+createDoorSign({offsetX: 50, side: 'left', imagePath: './img/electric.jpg'});
 createRoomLights(50);
-createGallery(50, gallery3Models);
+createGallery(50, galleryElectric1Models);
 
 // function normalizeModelSize(model, targetHeight = 1) {
 //     const box = new THREE.Box3().setFromObject(model);
